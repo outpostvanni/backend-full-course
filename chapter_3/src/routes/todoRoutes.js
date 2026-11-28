@@ -25,8 +25,11 @@ router.put('/:id', (req, res) => {
     const { id } = req.params
     const { page } = req.query
 
-    const updatedTodo = db.prepare('UPDATE todos SET completed = ? WHERE id = ?')
-    updatedTodo.run(completed, id)
+    // Only update the todo if it belongs to the logged-in user
+    const updatedTodo = db.prepare('UPDATE todos SET completed = ? WHERE id = ? AND user_id = ?')
+    const result = updatedTodo.run(completed, id, req.userId)
+
+    if (result.changes === 0) { return res.status(404).json({ message: "Todo not found" }) }
 
     res.json({ message: "Todo completed" })
 })
